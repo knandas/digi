@@ -1189,3 +1189,57 @@ void loop() {
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////// ds18b20 ///////////////////////////////////////////////////////////////////
+
+#include <Arduino.h>
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+// DS18B20 connected to GPIO33
+#define DS18B20_PIN 33
+
+// Initialize OneWire
+OneWire oneWire(DS18B20_PIN);
+
+// Initialize Dallas Temperature
+DallasTemperature sensors(&oneWire);
+
+float temperatureC = 0.0;
+
+void setup() {
+
+  Serial.begin(115200);
+
+  // Initialize DS18B20
+  sensors.begin();
+
+  // Set 12-bit resolution
+  sensors.setResolution(12);
+
+  Serial.println("ESP32 DS18B20 Temperature Sensor");
+}
+
+void loop() {
+
+  // Request temperature measurement
+  sensors.requestTemperatures();
+
+  // Read temperature in Celsius
+  temperatureC = sensors.getTempCByIndex(0);
+
+  // Check sensor connection
+  if (temperatureC != DEVICE_DISCONNECTED_C) {
+
+    Serial.print("Temperature: ");
+    Serial.print(temperatureC, 2);
+    Serial.println(" °C");
+
+  } else {
+
+    Serial.println("Error: DS18B20 not detected!");
+
+  }
+
+  delay(1000);
+}
+///////////////////////////////////////////////////////////////////////////////
