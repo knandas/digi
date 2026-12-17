@@ -664,7 +664,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000); // give me time to bring up serial monitor
   Serial.println("ESP32 Touch Interrupt Test");
-  touchAttachInterrupt(T2, gotTouchEvent, threshold);
+  touchAttachInterrupt(T3, gotTouchEvent, threshold);
 
   // Touch ISR will be activated when touchRead is lower than the Threshold
   touchInterruptSetThresholdDirection(testingLower);
@@ -679,7 +679,7 @@ void loop(){
       Serial.println("  ---- Touch was Released");
     }
   }
-  Serial.printf("T2 pin2 = %d \n", touchRead(T2));
+  Serial.printf("T3 pin2 = %d \n", touchRead(T3));
   delay(125);
 }
 
