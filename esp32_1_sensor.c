@@ -615,4 +615,86 @@ void loop()
   delayTime1=millis();
  }
 }
-                                      
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#include <Arduino.h>
+#include <math.h>
+
+// NTC configuration
+#define NTC_PIN       39
+#define SERIES_RES    5000.0
+#define NTC_NOMINAL   5000.0
+#define BETA          3950.0
+#define TEMP_NOMINAL  25.0
+
+// ADC supply voltage
+#define VCC           3.3
+
+// Number of ADC samples
+#define NUM_SAMPLES   20
+
+float readTemperature() {
+
+  float voltage = 0;
+
+  // Average ADC measurements
+  for (int i = 0; i < NUM_SAMPLES; i++) {
+    voltage += analogReadMilliVolts(NTC_PIN) / 1000.0;
+    delay(2);
+  }
+
+  voltage /= NUM_SAMPLES;
+
+  // Check voltage
+  if (voltage <= 0.0 || voltage >= VCC) {
+    return NAN;
+  }
+
+  // Calculate NTC resistance
+  float resistance =
+      SERIES_RES * voltage / (VCC - voltage);
+
+  // Beta equation
+  float temperature;
+
+  temperature = resistance / NTC_NOMINAL;
+  temperature = log(temperature);
+  temperature /= BETA;
+  temperature += 1.0 / (TEMP_NOMINAL + 273.15);
+  temperature = 1.0 / temperature;
+  temperature -= 273.15;
+
+  return temperature;
+}
+
+void setup() {
+
+  Serial.begin(115200);
+
+  analogReadResolution(12);
+  analogSetPinAttenuation(NTC_PIN, ADC_ATTEN_DB_11);
+
+  Serial.println("ESP32 NTC Temperature Sensor");
+}
+
+void loop() {
+
+  float temperature = readTemperature();
+
+  if (!isnan(temperature)) {
+
+    Serial.print("Temperature: ");
+    Serial.print(temperature, 2);
+    Serial.println(" °C");
+
+  } else {
+
+    Serial.println("NTC Sensor Error!");
+
+  }
+
+  delay(1000);
+}
+
